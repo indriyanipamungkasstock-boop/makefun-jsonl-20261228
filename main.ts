@@ -58,8 +58,11 @@ function main() {
   const kept = [];
   // One shared LF buffer: the largest test keeps up to 100,000 lines, and
   // allocating a fresh one-byte Buffer per kept line would be pure waste.
+  // (Shared on purpose: a new Buffer per line would cost one allocation
+  // per kept line for identical bytes.)
   const lfBuf = Buffer.from([LF]);
   let start = 0;
+  // Split on LF only: a CR stays part of its line, and a trailing LF adds no empty line.
   for (let i = 0; i <= data.length; i++) {
     if (i === data.length || data[i] === LF) {
       // A file ending in LF has no line after it; an empty file has none.
